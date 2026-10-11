@@ -1,0 +1,19 @@
+system,repo,precision@5,recall@5,hit_rate@5,precision@10,recall@10,hit_rate@10,precision@20,recall@20,hit_rate@20,auc,base_rate
+"OpenMentor (trained model, 5-fold CV)",expressjs/express,0.4,0.009,1.0,0.5,0.022,1.0,0.3,0.026,1.0,0.438,0.264
+Baseline: random,expressjs/express,0.2,0.004,1.0,0.3,0.013,1.0,0.2,0.017,1.0,0.525,0.264
+"OpenMentor (trained model, 5-fold CV)",helm/helm,0.4,0.012,1.0,0.5,0.029,1.0,0.35,0.04,1.0,0.627,0.204
+Baseline: random,helm/helm,0.4,0.012,1.0,0.3,0.017,1.0,0.25,0.029,1.0,0.522,0.204
+"OpenMentor (trained model, 5-fold CV)",huggingface/accelerate,0.2,0.005,1.0,0.2,0.01,1.0,0.15,0.016,1.0,0.567,0.198
+Baseline: random,huggingface/accelerate,0.0,0.0,0.0,0.2,0.01,1.0,0.25,0.026,1.0,0.485,0.198
+"OpenMentor (trained model, 5-fold CV)",huggingface/datasets,0.6,0.017,1.0,0.7,0.04,1.0,0.5,0.058,1.0,0.668,0.344
+Baseline: random,huggingface/datasets,0.4,0.012,1.0,0.4,0.023,1.0,0.45,0.052,1.0,0.546,0.344
+"OpenMentor (trained model, 5-fold CV)",matplotlib/matplotlib,0.4,0.021,1.0,0.2,0.021,1.0,0.15,0.032,1.0,0.626,0.13
+Baseline: random,matplotlib/matplotlib,0.4,0.021,1.0,0.2,0.021,1.0,0.1,0.021,1.0,0.468,0.13
+"OpenMentor (trained model, 5-fold CV)",networkx/networkx,0.2,0.008,1.0,0.2,0.016,1.0,0.1,0.016,1.0,0.654,0.138
+Baseline: random,networkx/networkx,0.0,0.0,0.0,0.1,0.008,1.0,0.2,0.033,1.0,0.571,0.138
+"OpenMentor (trained model, 5-fold CV)",pandas-dev/pandas,0.2,0.014,1.0,0.2,0.029,1.0,0.2,0.058,1.0,0.696,0.095
+Baseline: random,pandas-dev/pandas,0.0,0.0,0.0,0.0,0.0,0.0,0.05,0.014,1.0,0.478,0.095
+"OpenMentor (trained model, 5-fold CV)",sqlalchemy/sqlalchemy,0.2,0.038,1.0,0.2,0.077,1.0,0.2,0.154,1.0,0.576,0.034
+Baseline: random,sqlalchemy/sqlalchemy,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.528,0.034
+"OpenMentor (trained model, 5-fold CV)",vuejs/core,0.2,0.013,1.0,0.1,0.013,1.0,0.15,0.039,1.0,0.664,0.096
+Baseline: random,vuejs/core,0.0,0.0,0.0,0.1,0.013,1.0,0.05,0.013,1.0,0.5,0.096

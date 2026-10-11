@@ -1,0 +1,87 @@
+failure_type,repo_name,unique_id,title,rank_in_repo,rank_pct,days_to_close,centrality,referenced_files
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#6227,Express.js Module Resolution Errors: Missing Internal Modules Not Utilized in Project,795.0,0.909,24.51,0.0,0.0
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#5481,"Middleware is executed when using Postman, ignored when running API test with axios",797.0,0.911,0.01,0.0,0.0
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#4255,Weird CORS behaviour that changes with Express Router,801.0,0.915,0.53,0.0,0.0
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#4184,CORS issues despite adding options to allow headers,802.0,0.917,1.95,0.0,0.0
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#4161,"Server responds to URL, then says it cannot respond to URL",803.0,0.918,0.1,0.0,0.0
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#6444,app.listen error attribute not found,806.0,0.921,0.03,0.0,0.0
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#5936,[DEPLOY-ERROR] - TypeError: Missing parameter name at 1: https://git.new/pathToRegexpError - Firebase Functions Project - Updated to Version 5 - Firebase Deploy Failed,811.0,0.927,43.41,0.0,0.0
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#4786,routes conflict ,816.0,0.933,0.04,0.0,0.0
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#4753,Povide a setting to control req.fresh evaluation,817.0,0.934,0.09,0.0,0.0
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#4739,Error [ERR_HTTP_HEADERS_SENT]: cannot set headers after they are sent to the client,818.0,0.935,0.01,0.0,0.0
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#4481,Rendering with view engine fails with Yarn v2 workspaces,823.0,0.941,0.02,0.0,0.0
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#4448,performance on static etag disabled are worse than with etag enabled,824.0,0.942,317.87,0.0,0.0
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#4388,SSL certificate issue with .ca-bundle file,825.0,0.943,7.81,0.0,0.0
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#4381,node.js saying my package.json needs to be JSON and not just javascript,826.0,0.944,0.67,0.0,0.0
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#4164,Routers not working without hard refresh / no-cache ,828.0,0.946,3.93,0.0,0.0
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#4477,Discord server as another new community!,831.0,0.95,138.34,0.0,0.1
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#4082,Can't connect my App with my Node.js server,842.0,0.962,5.05,0.0,0.0
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#4056,req.protocol: trust is not a function,847.0,0.968,0.02,0.0,0.1
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#5536,How do you guys set the `req.hostname`?,853.0,0.975,0.34,0.0,0.0
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#5753,Confusing behavior of applying middleware to paths instead of routers,862.0,0.985,15.04,0.0,0.0
+resolved by a newcomer but ranked in bottom 10%,expressjs/express,expressjs/express#5999,"fix: Not fully compatible with path-to-regexp@0.1.10, causing program errors",869.0,0.993,0.75,0.0,0.0
+resolved by a newcomer but ranked in bottom 10%,helm/helm,helm/helm#31633,Concurrency issues pulling charts since Helm 3.7.2,765.0,0.902,61.63,0.0,0.5
+resolved by a newcomer but ranked in bottom 10%,helm/helm,helm/helm#31866,Provenance file chart.yaml doesn't match the source,787.0,0.928,144.77,0.0,0.3
+resolved by a newcomer but ranked in bottom 10%,helm/helm,helm/helm#12887,helm lint and helm package fail to find a charts subdirectory,817.0,0.963,3.96,0.0,0.7
+resolved by a newcomer but ranked in bottom 10%,helm/helm,helm/helm#13174,Different behavior between `helm` from `brew` and `helm` from the `get.helm.sh`,838.0,0.988,405.68,0.0,1.0
+resolved by a newcomer but ranked in bottom 10%,helm/helm,helm/helm#31139,Unable to install plugin,848.0,1.0,45.02,0.0,1.0
+resolved by a newcomer but ranked in bottom 10%,huggingface/accelerate,huggingface/accelerate#3775,Muti node CUDA error: invalid device ordinal,885.0,0.907,1.55,1.0,0.1
+resolved by a newcomer but ranked in bottom 10%,huggingface/accelerate,huggingface/accelerate#3628,[rank0]: AssertionError: found no DeviceMesh from dtensor args for c10d.broadcast_.default!,902.0,0.924,0.61,1.0,0.3
+resolved by a newcomer but ranked in bottom 10%,huggingface/accelerate,huggingface/accelerate#3672,a bug in remove_hook_from_module,915.0,0.938,1.91,0.0,0.0
+resolved by a newcomer but ranked in bottom 10%,huggingface/accelerate,huggingface/accelerate#3467,Accelerate does not propagate dynamic=False to torch.compile,925.0,0.948,56.57,1.0,0.3
+resolved by a newcomer but ranked in bottom 10%,huggingface/accelerate,huggingface/accelerate#2624,FSDP requires larger LR to converge at similar rate as DeepSpeed,940.0,0.963,25.46,0.0,0.5
+resolved by a newcomer but ranked in bottom 10%,huggingface/accelerate,huggingface/accelerate#2174,Multi GPU process stuck,946.0,0.969,1.05,1.0,0.4
+resolved by a newcomer but ranked in bottom 10%,huggingface/accelerate,huggingface/accelerate#2273,[feature request] improve FSDP config usability ,954.0,0.977,9.23,1.0,0.6
+resolved by a newcomer but ranked in bottom 10%,huggingface/accelerate,huggingface/accelerate#2731,The logic of some methods is too complex,962.0,0.986,12.0,1.0,0.8
+resolved by a newcomer but ranked in bottom 10%,huggingface/accelerate,huggingface/accelerate#3539,Error loading optimizer state with torch.load weights_only=True default in PyTorch 2.6,973.0,0.997,35.83,1.0,1.0
+resolved by a newcomer but ranked in bottom 10%,huggingface/accelerate,huggingface/accelerate#2894,Importing `torchdata.stateful_dataloader` causes the test `check_seedable_sampler` to fail,975.0,0.999,6.79,1.0,1.0
+resolved by a newcomer but ranked in bottom 10%,huggingface/datasets,huggingface/datasets#6261,Can't load a dataset,454.0,0.903,8.78,0.0,0.4
+resolved by a newcomer but ranked in bottom 10%,huggingface/datasets,huggingface/datasets#7513,MemoryError while creating dataset from generator,461.0,0.917,191.91,1.0,0.4
+resolved by a newcomer but ranked in bottom 10%,huggingface/datasets,huggingface/datasets#7381,Iterating over values of a column in the IterableDataset,464.0,0.922,114.2,0.5596199999999999,0.5
+resolved by a newcomer but ranked in bottom 10%,huggingface/datasets,huggingface/datasets#7792,Concatenate IterableDataset instances and distribute underlying shards in a RoundRobin manner,470.0,0.934,19.33,1.0,0.5
+resolved by a newcomer but ranked in bottom 10%,huggingface/datasets,huggingface/datasets#8048,Support 3D Datasets,479.0,0.952,88.68,1.0,1.0
+resolved by a newcomer but ranked in bottom 10%,huggingface/datasets,huggingface/datasets#7624,"#Dataset Make ""image"" column appear first in dataset preview UI",485.0,0.964,1.93,1.0,0.9
+resolved by a newcomer but ranked in bottom 10%,huggingface/datasets,huggingface/datasets#7709,Release 4.0.0 breaks usage patterns of with_format,486.0,0.966,7.87,0.0,1.0
+resolved by a newcomer but ranked in bottom 10%,huggingface/datasets,huggingface/datasets#7893,push_to_hub OOM: _push_parquet_shards_to_hub accumulates all shard bytes in memory,487.0,0.968,2.77,0.0,1.0
+resolved by a newcomer but ranked in bottom 10%,huggingface/datasets,huggingface/datasets#7679,metric glue breaks with 4.0.0,497.0,0.988,0.83,1.0,1.0
+resolved by a newcomer but ranked in bottom 10%,matplotlib/matplotlib,matplotlib/matplotlib#30611,[MNT]: black version,659.0,0.909,0.94,1.0,0.4
+resolved by a newcomer but ranked in bottom 10%,matplotlib/matplotlib,matplotlib/matplotlib#28893,[Bug]: Lines between points are invisible when there are more than 7 subfigures per row,675.0,0.931,6.08,0.0,0.6
+resolved by a newcomer but ranked in bottom 10%,matplotlib/matplotlib,matplotlib/matplotlib#28832,[Doc]: https://matplotlib.org/stable/,703.0,0.97,0.03,0.0,1.0
+resolved by a newcomer but ranked in bottom 10%,networkx/networkx,networkx/networkx#6951,Add Functionality to Display DiGraph in ASCII Format,803.0,0.905,0.04,0.18777999999999997,0.3
+resolved by a newcomer but ranked in bottom 10%,networkx/networkx,networkx/networkx#5355,Error in running requirements/test.txt,833.0,0.939,0.04,0.0,0.4
+resolved by a newcomer but ranked in bottom 10%,networkx/networkx,networkx/networkx#6541,Random expander,836.0,0.943,648.25,0.00024,0.4
+resolved by a newcomer but ranked in bottom 10%,networkx/networkx,networkx/networkx#7995,"CI ""extra"" workflow is failing doctest in readwrite/multiline_adjlist.py",869.0,0.98,4.75,0.0047799999999999995,0.6
+resolved by a newcomer but ranked in bottom 10%,pandas-dev/pandas,pandas-dev/pandas#62733,ENH: `\centering` option for `DataFrame.to_latex()` method,682.0,0.941,7.92,0.78874,0.7
+resolved by a newcomer but ranked in bottom 10%,sqlalchemy/sqlalchemy,sqlalchemy/sqlalchemy#12243,Using BigInteger could not pass the mypy check in project.,766.0,1.0,0.01,1.0,1.0
+resolved by a newcomer but ranked in bottom 10%,vuejs/core,vuejs/core#14354,v-show not working correctly in vdom > vapor,724.0,0.905,29.9,0.0,0.4
+top-5 but NOT resolved by a newcomer,expressjs/express,expressjs/express#7383,exprés/express ,2.0,0.002,0.0,0.0,0.0
+top-5 but NOT resolved by a newcomer,expressjs/express,expressjs/express#7412,Add migration guide from Express 4 to Express 5,3.0,0.003,0.0,0.0,0.0
+top-5 but NOT resolved by a newcomer,expressjs/express,expressjs/express#7457,Feature Request: Built-in TypeScript support without transpilation step,4.0,0.005,0.03,0.0,0.0
+top-5 but NOT resolved by a newcomer,helm/helm,helm/helm#32495,he,2.0,0.002,0.78,0.0,0.0
+top-5 but NOT resolved by a newcomer,helm/helm,helm/helm#32271,Copilot was unable to review this pull request because the user who ,3.0,0.004,0.05,0.0,0.0
+top-5 but NOT resolved by a newcomer,helm/helm,helm/helm#32288,"Enable ""Automatically delete head branches"" (on merge) Github setting",4.0,0.005,20.55,0.0,0.0
+top-5 but NOT resolved by a newcomer,huggingface/accelerate,huggingface/accelerate#4249,"prepare_model unconditionally imports DTensor, breaking single-GPU training on torch builds without a distributed backend",2.0,0.002,13.77,0.0,0.0
+top-5 but NOT resolved by a newcomer,huggingface/accelerate,huggingface/accelerate#4086,"When we use StateDictType.FULL_STATE_DICT to resume training from a checkpoint, it takes over 5 hours to start up.",3.0,0.003,38.15,0.0,0.0
+top-5 but NOT resolved by a newcomer,huggingface/accelerate,huggingface/accelerate#4191,Proposal: tutorial for sample-stable image augmentation across workers and resume,4.0,0.004,10.22,0.0,0.0
+top-5 but NOT resolved by a newcomer,huggingface/accelerate,huggingface/accelerate#4074,Feature Proposal: Add FunASR ASR Distributed Inference Examples,5.0,0.005,38.22,0.0,0.0
+top-5 but NOT resolved by a newcomer,huggingface/datasets,huggingface/datasets#8330,Dataset Studio and Viewer down,1.0,0.002,10.1,0.0,0.0
+top-5 but NOT resolved by a newcomer,huggingface/datasets,huggingface/datasets#8328,"Streaming datasets fail with 403 SignatureError: invalid key pair id from xet-bridge-us (Colab, latest libraries)",3.0,0.006,10.25,0.0,0.0
+top-5 but NOT resolved by a newcomer,matplotlib/matplotlib,matplotlib/matplotlib#31888,[TST] Upcoming dependency test failures,3.0,0.004,2.51,0.0,0.0
+top-5 but NOT resolved by a newcomer,matplotlib/matplotlib,matplotlib/matplotlib#32178,[Bug]: Unable to set facecolor in legend_handles,4.0,0.006,10.94,0.0,0.0
+top-5 but NOT resolved by a newcomer,matplotlib/matplotlib,matplotlib/matplotlib#31763,[Doc]: Consider adding llms.txt,5.0,0.007,1.89,0.0,0.0
+top-5 but NOT resolved by a newcomer,networkx/networkx,networkx/networkx#8841,BUG: partition_quality can return performance greater than 1 for graphs with self-loops,1.0,0.001,1.19,0.0,0.0
+top-5 but NOT resolved by a newcomer,networkx/networkx,networkx/networkx#8828,minimum_cycle_basis: Invariant-Based Tests,2.0,0.002,12.24,0.0,0.0
+top-5 but NOT resolved by a newcomer,networkx/networkx,networkx/networkx#8848,Security: request to open a private disclosure channel,3.0,0.003,0.42,0.0,0.0
+top-5 but NOT resolved by a newcomer,networkx/networkx,networkx/networkx#8820,"_create_aggregate_graph raises TypeError when a node lacks the internal ""nodes"" attribute",5.0,0.006,0.46,0.0,0.0
+top-5 but NOT resolved by a newcomer,pandas-dev/pandas,pandas-dev/pandas#66725,DOC: propagate #64647 for deprecating `DatetimeIndex`/`TimedeltaIndex` constructor keywords,2.0,0.003,0.87,0.0,0.0
+top-5 but NOT resolved by a newcomer,pandas-dev/pandas,pandas-dev/pandas#66347,REF: Reduce cognitive complexity of `tokenize_bytes`,3.0,0.004,0.07,0.0,0.0
+top-5 but NOT resolved by a newcomer,pandas-dev/pandas,pandas-dev/pandas#65872,README vs Code: 2 contradictions found,4.0,0.006,0.01,0.0,0.0
+top-5 but NOT resolved by a newcomer,pandas-dev/pandas,pandas-dev/pandas#65881,DEPR: Series.dt.freq returning a string instead of DateOffset,5.0,0.007,51.42,0.0,0.0
+top-5 but NOT resolved by a newcomer,sqlalchemy/sqlalchemy,sqlalchemy/sqlalchemy#13563,make AsyncSession.bind AsyncSession.binds into first class getters (And setters for bind),1.0,0.001,0.92,0.0,0.0
+top-5 but NOT resolved by a newcomer,sqlalchemy/sqlalchemy,sqlalchemy/sqlalchemy#13578,Add terminate on oracle,2.0,0.003,4.06,0.0,0.0
+top-5 but NOT resolved by a newcomer,sqlalchemy/sqlalchemy,sqlalchemy/sqlalchemy#13561,"improve wheel building, include python 3.15, drop 3.10 fully, fix riscv64 builds",3.0,0.004,0.11,0.0,0.0
+top-5 but NOT resolved by a newcomer,sqlalchemy/sqlalchemy,sqlalchemy/sqlalchemy#13477,add 3.15 support + trove classifiers etc,4.0,0.005,1.13,0.0,0.0
+top-5 but NOT resolved by a newcomer,vuejs/core,vuejs/core#15596,Vapor interop: slot forwarded through a dynamic functional component renders as [object Object],2.0,0.002,0.06,0.0,0.0
+top-5 but NOT resolved by a newcomer,vuejs/core,vuejs/core#15479,compiler-sfc: tsConfigCache is an LRU of 500 and drops to a 0% hit rate once the working set exceeds it,3.0,0.004,0.36,0.0,0.0
+top-5 but NOT resolved by a newcomer,vuejs/core,vuejs/core#15465,[compiler-sfc] Typo 'exit' instead of 'leave' in estree-walker causes missing ASI guard and runtime error with consecutive awaits,4.0,0.005,0.04,0.0,0.0
+top-5 but NOT resolved by a newcomer,vuejs/core,vuejs/core#14954,Trust downgraded,5.0,0.006,0.02,0.0,0.0
