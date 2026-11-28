@@ -71,3 +71,31 @@ def test_clicking_generate_roadmap_does_not_crash_with_duplicate_key(app):
 def test_no_skills_selected_shows_prompt_not_a_crash(app):
     app.sidebar.multiselect[0].set_value([]).run()
     assert not app.exception
+
+
+def test_feedback_form_submission_writes_a_record(app):
+    """Confirms the tester-feedback tab actually records a response end to
+    end: fill the form, submit, and check a new line was appended. Reads
+    the real data/tester_feedback.jsonl (app.py calls save_feedback() with
+    no override, so that's genuinely where it writes) and cleans up the
+    row it added afterward, so running this test doesn't pollute real
+    tester data with a fake entry."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "interface"))
+    from feedback import FEEDBACK_LOG_PATH
+
+    before_lines = FEEDBACK_LOG_PATH.read_text().splitlines() if FEEDBACK_LOG_PATH.exists() else []
+
+    at = AppTest.from_file(str(APP_PATH), default_timeout=30)
+    at.run()
+    # Type the name and click Submit in ONE run (as a browser does). An intermediate .run()
+    # would, in newer Streamlit versions, discard un-submitted values of widgets inside a form.
+    at.text_input[0].set_value("__pytest_regression_test__")
+    at.button[-1].click().run()
+    assert not at.exception
+
+    after_lines = FEEDBACK_LOG_PATH.read_text().splitlines()
+    assert len(after_lines) == len(before_lines) + 1
+
+    # clean up: remove only the row this test just added
+    FEEDBACK_LOG_PATH.write_text("\n".join(before_lines) + ("\n" if before_lines else ""))

@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenMentor</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧭</text></svg>">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #F6F7F9;
+  --ink: #1B2430;
+  --muted: #5A6472;
+  --border: #D6DAE1;
+  --row-bg: #FFFFFF;
+  --row-hover: #F9FAFB;
+  --green: #1A7F37;
+  --green-bg: #DAFBE1;
+  --indigo: #0969DA;
+  --indigo-bg: #DDF4FF;
+  --amber: #9A6700;
+  --amber-bg: #FFF8C5;
+  --purple: #8250DF;
+  --purple-bg: #FBEFFF;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'IBM Plex Sans', sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; }
+code, .mono { font-family: 'JetBrains Mono', monospace; }
+a { color: var(--indigo); }
+
+.topbar { background: var(--ink); color: #F6F7F9; padding: 24px 32px; }
+.topbar h1 { margin: 0 0 4px 0; font-size: 1.5rem; font-weight: 600; }
+.topbar p { margin: 0 0 14px 0; color: #AEB6C2; font-size: 0.9rem; }
+.stat-row { display: flex; gap: 26px; flex-wrap: wrap; }
+.stat .num { font-family: 'JetBrains Mono', monospace; font-size: 1.3rem; color: #7FD8A8; font-weight: 500; }
+.stat .label { font-size: 0.7rem; color: #AEB6C2; text-transform: uppercase; letter-spacing: 0.04em; }
+
+.layout { display: grid; grid-template-columns: 270px 1fr; min-height: calc(100vh - 108px); }
+
+.sidebar { background: #EDEFF3; border-right: 1px solid var(--border); padding: 18px; overflow-y: auto; }
+.sidebar h3 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 16px 0 6px 0; }
+.sidebar h3:first-child { margin-top: 0; }
+.skill-row, .repo-row { display: flex; align-items: center; justify-content: space-between; padding: 2px 0; font-size: 0.83rem; }
+.skill-row label, .repo-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.skill-row .count { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; }
+.help-text { font-size: 0.72rem; color: var(--muted); line-height: 1.4; margin: 2px 0 8px 0; }
+.slider-row { margin: 8px 0; }
+.slider-row label { font-size: 0.8rem; color: var(--muted); }
+.slider-row .val { float: right; font-family: 'JetBrains Mono', monospace; }
+input[type=range] { width: 100%; }
+select, input[type=text], textarea { width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; font-family: inherit; font-size: 0.85rem; }
+textarea { resize: vertical; min-height: 60px; }
+
+.main { padding: 20px 28px; }
+.tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+.tab-btn { background: none; border: none; padding: 9px 14px; font-size: 0.88rem; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; font-family: inherit; }
+.tab-btn.active { color: var(--indigo); border-bottom-color: var(--indigo); font-weight: 500; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* GitHub-issue-list style rows, replacing the earlier card grid */
+.issue-list { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--row-bg); }
+.issue-row { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.issue-row:last-child { border-bottom: none; }
+.issue-row:hover { background: var(--row-hover); }
+.issue-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.issue-title-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.issue-title { font-weight: 500; font-size: 0.95rem; color: var(--ink); text-decoration: none; }
+.issue-title:hover { color: var(--indigo); text-decoration: underline; }
+.issue-meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+.issue-meta b { color: var(--ink); font-weight: 500; }
+.pill { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; padding: 1px 7px; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
+.pill-high { background: var(--green-bg); color: var(--green); }
+.pill-exploratory { background: var(--amber-bg); color: var(--amber); }
+.pill-top { background: var(--purple-bg); color: var(--purple); }
+.diff-beginner { color: var(--green); }
+.diff-moderate { color: var(--amber); }
+.diff-advanced { color: #CF222E; }
+.issue-body { font-size: 0.83rem; color: var(--muted); margin: 6px 0; max-height: 54px; overflow: hidden; }
+.chip-row { margin: 6px 0 2px 0; }
+.chip { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; padding: 2px 7px; margin: 2px 4px 2px 0; border-radius: 999px; background: #EEF1F6; color: var(--muted); border: 1px solid var(--border); }
+.profile-box { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 14px; }
+.profile-box input, .profile-box textarea { width: 100%; box-sizing: border-box; font-family: inherit; font-size: 0.8rem; margin-bottom: 6px; padding: 6px; border: 1px solid var(--border); border-radius: 5px; }
+.profile-box .note { font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
+.files-line { font-size: 0.76rem; margin: 6px 0 2px; color: var(--muted); }
+.file-chip { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; padding: 2px 7px; margin: 2px 4px 2px 0; border-radius: 4px; background: #F1F5F1; border: 1px solid #C9D6C9; color: #2B4B2B; }
+.badge { display: inline-block; font-size: 0.68rem; padding: 2px 8px; border-radius: 999px; margin-right: 6px; font-weight: 600; }
+.badge-ok { background: var(--green-bg); color: var(--green); }
+.badge-warn { background: var(--amber-bg); color: #7D5A00; }
+.badge-llm { background: var(--indigo-bg); color: var(--indigo); }
+details.trace { margin-top: 8px; font-size: 0.76rem; }
+details.trace summary { cursor: pointer; color: var(--indigo); font-weight: 600; }
+table.trace-t, table.ev { border-collapse: collapse; width: 100%; font-size: 0.78rem; margin: 8px 0 16px; }
+table.trace-t td, table.trace-t th, table.ev td, table.ev th { border-bottom: 1px solid var(--border); padding: 5px 7px; text-align: left; vertical-align: top; }
+table.ev tr.deployed { background: var(--green-bg); font-weight: 600; }
+table.ev tr.negative { background: #FBEAEA; }
+.flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 14px; font-size: 0.78rem; }
+.flow .node { border: 1px solid var(--indigo); color: var(--indigo); background: var(--indigo-bg); padding: 5px 10px; border-radius: 6px; }
+.flow .arrow { color: var(--muted); }
+.chip-match { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+.overlap-line { font-size: 0.78rem; margin: 4px 0; color: var(--green); }
+.overlap-none { color: var(--amber); }
+.explanation { font-size: 0.78rem; color: var(--muted); font-style: italic; margin: 6px 0; }
+
+.roadmap-btn { background: var(--indigo); color: white; border: none; border-radius: 6px; padding: 6px 13px; font-size: 0.8rem; cursor: pointer; font-family: inherit; margin-top: 4px; }
+.roadmap-btn:hover { background: #0757BA; }
+.roadmap-btn:disabled { background: var(--muted); cursor: wait; }
+.roadmap-steps { margin-top: 10px; border-left: 3px solid var(--indigo); padding-left: 12px; }
+.roadmap-step { display: flex; gap: 10px; padding: 6px 0; align-items: flex-start; }
+.roadmap-step .step-num { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--indigo); font-weight: 600; min-width: 18px; }
+.roadmap-step .step-title { font-weight: 500; font-size: 0.85rem; }
+.roadmap-step .step-detail { font-size: 0.8rem; color: var(--muted); margin-top: 1px; }
+.roadmap-step .step-time { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted); white-space: nowrap; margin-left: auto; padding-left: 8px; }
+
+.warn-box { background: var(--amber-bg); border: 1px solid #D4A72C; color: #7D5A00; padding: 10px 14px; border-radius: 6px; font-size: 0.85rem; margin-bottom: 12px; }
+.info-box { background: var(--indigo-bg); border: 1px solid var(--indigo); color: #0757BA; padding: 10px 14px; border-radius: 6px; font-size: 0.85rem; margin-bottom: 12px; }
+
+.feedback-form { max-width: 480px; }
+.feedback-form label { display: block; font-size: 0.85rem; margin: 12px 0 4px 0; }
+.submit-btn { background: var(--green); color: white; border: none; border-radius: 6px; padding: 9px 18px; margin-top: 14px; cursor: pointer; font-family: inherit; }
+.summary-row { display: flex; gap: 22px; margin-top: 22px; flex-wrap: wrap; }
+.summary-stat .num { font-family: 'JetBrains Mono', monospace; font-size: 1.2rem; color: var(--green); }
+.summary-stat .label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
+/* long unbroken strings (URLs, code) must wrap instead of stretching the card */
+.main, .issue-row, .issue-body, .explanation, .issue-title { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>🧭 OpenMentor</h1>
+  <p>A multi-agent mentor for your first open-source contribution: it learns your skills, ranks real issues for you, predicts which files to open, and writes a roadmap that is checked against the repository.</p>
+  <div class="stat-row" id="hero-stats"></div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h3>Your profile</h3>
+    <div class="profile-box">
+      <input type="text" id="pf-user" placeholder="GitHub username (optional)">
+      <textarea id="pf-text" rows="3" placeholder="Optional: describe yourself, e.g. I know pandas, plotting and pytest. Or just tick skills below."></textarea>
+      <button class="roadmap-btn" id="pf-btn" onclick="importProfile()">Fill my skills automatically</button>
+      <div class="note" id="pf-note">Typing here is optional. Press the button (or Enter) and we tick the matching skills below; the issue list then updates. You can always tick or untick skills yourself.</div>
+    </div>
+
+    <h3>Your skills</h3>
+    <div id="skill-list"></div>
+
+    <div class="slider-row">
+      <label>Experience <span class="val mono" id="experience-val">0.30</span></label>
+      <input type="range" id="experience" min="0" max="1" step="0.05" value="0.3">
+    </div>
+
+    <div class="slider-row" id="min-matches-row" style="display:none">
+      <label>Must match at least <span class="val mono" id="min-matches-val">1</span> of your skills</label>
+      <input type="range" id="min-matches" min="1" max="1" step="1" value="1">
+    </div>
+
+    <h3>Repositories</h3>
+    <p class="help-text">Only show issues from these GitHub projects. All are checked by default — uncheck one to hide its issues.</p>
+    <div id="repo-list"></div>
+
+    <h3>Difficulty</h3>
+    <p class="help-text">Learned from 7,105 past issues: 0 = the model thinks a first-time contributor is most likely to finish it (within its repo), 1 = least likely. Narrow this to see the most newcomer-friendly issues.</p>
+    <div class="slider-row">
+      <label>Min <span class="val mono" id="diff-min-val">0.00</span></label>
+      <input type="range" id="diff-min" min="0" max="1" step="0.05" value="0">
+    </div>
+    <div class="slider-row">
+      <label>Max <span class="val mono" id="diff-max-val">1.00</span></label>
+      <input type="range" id="diff-max" min="0" max="1" step="0.05" value="1">
+    </div>
+
+    <h3>Confidence</h3>
+    <p class="help-text"><b>high-confidence</b>: the model puts the issue in the top quarter of its repo for newcomer success <i>and</i> we could tag its skills. <b>exploratory</b>: everything else — still worth a look, just a rougher guess.</p>
+    <div class="skill-row"><label><input type="checkbox" id="conf-high" checked> high-confidence</label></div>
+    <div class="skill-row"><label><input type="checkbox" id="conf-exploratory" checked> exploratory</label></div>
+  </aside>
+
+  <main class="main">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="issues">Issues</button>
+      <button class="tab-btn" data-tab="how">How it works &amp; evidence</button>
+      <button class="tab-btn" data-tab="feedback">Feedback</button>
+    </div>
+
+    <div class="tab-panel active" id="panel-issues">
+      <div id="issues-status"></div>
+      <div class="issue-list" id="issues-list"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-how">
+      <div id="how-content"><div class="info-box">Loading…</div></div>
+    </div>
+
+    <div class="tab-panel" id="panel-feedback">
+      <p style="font-size:0.85rem;color:var(--muted)">For testers: after trying a recommendation, tell us what you thought.</p>
+      <div class="feedback-form">
+        <label>Your name / nickname</label>
+        <input type="text" id="fb-name">
+
+        <label>Testing round</label>
+        <select id="fb-round"><option value="1">Round 1</option><option value="2">Round 2</option></select>
+
+        <label>Which issue did you look at?</label>
+        <select id="fb-issue"></select>
+
+        <label>Relevance to your skills (1-5): <span class="mono" id="fb-relevance-val">3</span></label>
+        <input type="range" id="fb-relevance" min="1" max="5" value="3">
+
+        <label>Explanation clarity (1-5): <span class="mono" id="fb-clarity-val">3</span></label>
+        <input type="range" id="fb-clarity" min="1" max="5" value="3">
+
+        <label>Roadmap usefulness (1-5): <span class="mono" id="fb-roadmap-val">3</span></label>
+        <input type="range" id="fb-roadmap" min="1" max="5" value="3">
+
+        <label>How many minutes do you think it would take you to attempt this issue?</label>
+        <input type="text" id="fb-estimate" placeholder="e.g. 45">
+
+        <label><input type="checkbox" id="fb-attempt"> Would you actually attempt this issue?</label>
+
+        <label>Anything that confused you, or you'd change?</label>
+        <textarea id="fb-comments"></textarea>
+
+        <button class="submit-btn" id="fb-submit">Submit feedback</button>
+        <div id="fb-result" style="margin-top:10px;"></div>
+      </div>
+      <div class="summary-row" id="fb-summary"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+const API = "";
+let META = null;
+let lastIssues = [];
+const issueOpenedAt = {};
+const REPO_ICONS = {
+  "matplotlib/matplotlib": "📊", "pandas-dev/pandas": "🐼",
+  "huggingface/datasets": "🤗", "networkx/networkx": "🕸️",
+  "vuejs/core": "💚", "helm/helm": "⎈", "expressjs/express": "🚂",
+  "sqlalchemy/sqlalchemy": "🗄️", "huggingface/accelerate": "⚡"
+};
+function repoIcon(repo) { return REPO_ICONS[repo] || "📁"; }
+function githubUrl(issue) {
+  const rawId = String(issue.issue_id).split('#').pop();
+  return `https://github.com/${issue.repo_name}/issues/${rawId}`;
+}
+function difficultyLabel(score) {
+  if (score < 0.34) return {text: 'Beginner-friendly', cls: 'diff-beginner'};
+  if (score < 0.67) return {text: 'Moderate', cls: 'diff-moderate'};
+  return {text: 'Advanced', cls: 'diff-advanced'};
+}
+function trackOpen(issueId) {
+  if (!issueOpenedAt[issueId]) issueOpenedAt[issueId] = Date.now();
+  fetch(`${API}/api/event`, {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({issue_id: issueId, skills: selectedSkills(), event: 'issue_opened'})});
+}
+
+function selectedSkills() { return [...document.querySelectorAll('.skill-check:checked')].map(c => c.value); }
+function selectedRepos() { return [...document.querySelectorAll('.repo-check:checked')].map(c => c.value); }
+function selectedConfidence() {
+  const out = [];
+  if (document.getElementById('conf-high').checked) out.push('high-confidence');
+  if (document.getElementById('conf-exploratory').checked) out.push('exploratory');
+  return out;
+}
+
+async function loadMeta() {
+  const res = await fetch(`${API}/api/meta`);
+  META = await res.json();
+
+  document.getElementById('hero-stats').innerHTML = `
+    <div class="stat"><div class="num">${META.total_issues}</div><div class="label">Issues indexed</div></div>
+    <div class="stat"><div class="num">${META.repos.length}</div><div class="label">Repos</div></div>
+    <div class="stat"><div class="num">${META.skills.length}</div><div class="label">Skill tags</div></div>
+    <div class="stat"><div class="num">${META.pct_tagged}%</div><div class="label">Skill-tagged</div></div>
+  `;
+
+  document.getElementById('skill-list').innerHTML = META.skills.map(s => `
+    <div class="skill-row"><label><input type="checkbox" class="skill-check" value="${s.name}"> ${s.name}</label>
+    <span class="count mono" data-skill="${s.name}">${s.count}</span></div>
+  `).join('');
+
+  document.getElementById('repo-list').innerHTML = META.repos.map(r => `
+    <div class="repo-row"><label><input type="checkbox" class="repo-check" value="${r}" checked> ${repoIcon(r)} ${r.split('/')[1] || r}</label></div>
+  `).join('');
+
+  document.querySelectorAll('.skill-check').forEach(c => c.addEventListener('change', onSkillsChanged));
+  document.querySelectorAll('.repo-check').forEach(c => c.addEventListener('change', refreshIssues));
+  refreshIssues();  // show the "select a skill" prompt immediately, not just after the first interaction
+}
+
+function onSkillsChanged() {
+  const n = selectedSkills().length;
+  const row = document.getElementById('min-matches-row');
+  const slider = document.getElementById('min-matches');
+  if (n > 1) {
+    row.style.display = 'block';
+    slider.max = n;
+    if (parseInt(slider.value) > n) slider.value = n;
+  } else {
+    row.style.display = 'none';
+    slider.value = 1;
+  }
+  document.getElementById('min-matches-val').textContent = slider.value;
+  refreshIssues();
+}
+
+// Parses the roadmap's strict "1. **Title** | detail | ~time" line format
+// (see llm/prompts/roadmap.py's ROADMAP_SYSTEM_PROMPT) into real numbered
+// steps instead of dumping raw text with visible ** and | characters.
+function renderRoadmapSteps(rawText) {
+  const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+  const stepRe = /^(\d+)\.\s*\*\*(.+?)\*\*\s*\|\s*(.+?)\s*\|\s*(.+)$/;
+  const steps = [];
+  for (const line of lines) {
+    if (line.startsWith('## ')) { steps.push({phase: line.slice(3)}); continue; }
+    const m = line.match(stepRe);
+    if (m) steps.push({num: m[1], title: m[2], detail: m[3], time: m[4]});
+  }
+  if (!steps.length) {
+    return `<div class="roadmap-steps"><div class="explanation">${rawText}</div></div>`;
+  }
+  return `<div class="roadmap-steps">` + steps.map(s => s.phase ? `<div style="font-size:0.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px">${esc(s.phase)}</div>` : `
+    <div class="roadmap-step">
+      <span class="step-num">${s.num}.</span>
+      <div style="flex:1"><div class="step-title">${s.title}</div><div class="step-detail">${s.detail}</div></div>
+      <span class="step-time">${s.time}</span>
+    </div>`).join('') + `</div>`;
+}
+
+function issueRowHtml(issue, skills) {
+  const tagClass = issue.confidence_tag === 'high-confidence' ? 'pill-high' : 'pill-exploratory';
+  const diff = difficultyLabel(issue.difficulty_score);
+  const chips = (issue.matched_skills || []).map(s => `<span class="chip">${s}</span>`).join('');
+  const overlap = (issue.matched_skills || []).filter(s => skills.includes(s));
+  const url = issue.github_url || githubUrl(issue);
+  let overlapHtml = '';
+  if (skills.length) {
+    overlapHtml = overlap.length
+      ? `<div class="overlap-line">Matches ${overlap.length}/${skills.length} of your skills: ${overlap.map(s => `<span class="chip chip-match">${s}</span>`).join('')}</div>`
+      : `<div class="overlap-line overlap-none">No direct overlap with your selected skills.</div>`;
+  }
+  const topBadge = issue._best_match_rank ? `<span class="pill pill-top">★ top match #${issue._best_match_rank}</span>` : '';
+  return `
+    <div class="issue-row" data-issue-id="${issue.issue_id}">
+      <div class="issue-top">
+        <div style="flex:1">
+          <div class="issue-title-line">
+            <a class="issue-title" href="${url}" target="_blank" rel="noopener" onclick="trackOpen('${issue.issue_id}')">${issue.title} ↗</a>
+            <span class="pill ${tagClass}">${issue.confidence_tag}</span>
+            ${topBadge}
+          </div>
+          <div class="issue-meta">${repoIcon(issue.repo_name)} <b>${issue.repo_name}</b> &nbsp;·&nbsp;
+            <span class="${diff.cls}">${diff.text}</span> (${issue.difficulty_score.toFixed(2)}) &nbsp;·&nbsp;
+            skill match ${(issue.skill_match_score * 100).toFixed(0)}% &nbsp;·&nbsp; rank ${issue.final_rank_score.toFixed(2)}
+          </div>
+        </div>
+      </div>
+      <div class="issue-body">${issue.body}</div>
+      <div class="chip-row">${chips}</div>
+      ${overlapHtml}
+      <div class="explanation">${issue._explanation || ''}</div>
+      ${filesHtml(issue.likely_files)}
+      <button class="roadmap-btn" onclick="generateRoadmap(this, '${issue.issue_id}')">Generate roadmap</button>
+      <div class="roadmap-target"></div>
+    </div>
+  `;
+}
+
+function esc(t) { return String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function filesHtml(files) {
+  if (!files || !files.length) return '';
+  const chips = files.map(f => `<span class="file-chip" title="matched terms: ${esc((f.matched_terms||[]).join(', '))} · import-graph centrality ${f.betweenness}">${esc(f.file)}</span>`).join('');
+  return `<div class="files-line">Likely files <span title="Predicted from the issue text and the repo's file structure — verify before relying on it">(prediction)</span>: ${chips}</div>`;
+}
+
+function traceHtml(trace) {
+  if (!trace || !trace.length) return '';
+  const rows = trace.map(t => `<tr><td><b>${esc(t.agent)}</b></td><td>${esc(t.action)}</td><td>${esc(t.output)}</td><td>${t.status === 'ok' ? '✓' : t.status === 'warn' ? '⚠' : t.status}</td><td>${t.ms} ms</td></tr>`).join('');
+  return `<details class="trace"><summary>Agent trace (${trace.length} steps)</summary>
+    <table class="trace-t"><tr><th>Agent</th><th>Action</th><th>Result</th><th></th><th>Time</th></tr>${rows}</table></details>`;
+}
+
+function criticHtml(d) {
+  const c = d.critic || {};
+  const ok = c.verdict === 'pass';
+  const mode = d.roadmap_mode === 'llm' ? '<span class="badge badge-llm">written by LLM</span>' : '<span class="badge badge-warn">template (LLM unavailable)</span>';
+  const verdict = ok ? `<span class="badge badge-ok">Critic: all ${ (c.files_checked||[]).length } file references verified</span>`
+                     : `<span class="badge badge-warn">Critic: ${esc((c.problems||[])[0] || 'needs review')}</span>`;
+  const rev = d.revisions_used ? `<span class="badge badge-llm">revised ${d.revisions_used}×</span>` : '';
+  return `<div style="margin:8px 0 4px">${mode}${verdict}${rev}</div>`;
+}
+
+async function generateRoadmap(btn, issueId) {
+  btn.disabled = true;
+  btn.textContent = 'Agents working...';
+  const target = btn.nextElementSibling;
+  try {
+    const res = await fetch(`${API}/api/roadmap`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({issue_id: issueId, skills: selectedSkills(), experience: parseFloat(document.getElementById('experience').value)})
+    });
+    const data = await res.json();
+    if (data.error) {
+      target.innerHTML = `<div class="warn-box">Roadmap generation failed: ${esc(data.error)}</div>`;
+      btn.disabled = false; btn.textContent = 'Try again';
+    } else {
+      target.innerHTML = criticHtml(data) + renderRoadmapSteps(data.roadmap) + traceHtml(data.trace);
+      btn.style.display = 'none';
+    }
+  } catch (e) {
+    target.innerHTML = `<div class="warn-box">Request failed: ${esc(e)}</div>`;
+    btn.disabled = false;
+    btn.textContent = 'Generate roadmap';
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.target.id === 'pf-user' || (e.target.id === 'pf-text' && !e.shiftKey))) { e.preventDefault(); importProfile(); }
+});
+
+async function importProfile() {
+  const btn = document.getElementById('pf-btn'), note = document.getElementById('pf-note');
+  btn.disabled = true; btn.textContent = 'Profile agent working...';
+  try {
+    const res = await fetch(`${API}/api/profile`, {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({github_username: document.getElementById('pf-user').value, text: document.getElementById('pf-text').value})});
+    const p = await res.json();
+    document.querySelectorAll('.skill-check').forEach(c => { c.checked = p.skills.includes(c.value); });
+    if (p.level_is_estimate) {
+      const ex = document.getElementById('experience'); ex.value = p.level;
+      document.getElementById('experience-val').textContent = parseFloat(p.level).toFixed(2);
+    }
+    const ev = (p.evidence || []).map(esc).join(' · ');
+    note.innerHTML = p.skills.length
+      ? `Found <b>${p.skills.length}</b> skill${p.skills.length === 1 ? '' : 's'}: ${p.skills.map(esc).join(', ')}.${p.level_is_estimate ? ' Experience level is a <b>rough estimate</b> from your GitHub — adjust the slider.' : ''} ${ev}`
+      : `Couldn't match those words to a skill. Tick skills below, or try words like <i>plotting, pandas, pytest, SQL, docs, graphs, Cython, Vue, Helm, GPU</i>. ${ev}`;
+    onSkillsChanged();
+  } catch (e) { note.textContent = 'Profile request failed: ' + e; }
+  btn.disabled = false; btn.textContent = 'Fill my skills automatically';
+}
+
+async function loadHow() {
+  const el = document.getElementById('how-content');
+  const ev = await (await fetch(`${API}/api/evidence`)).json();
+  const methods = {};
+  ev.eval.forEach(r => { (methods[r.method] = methods[r.method] || {usable: r.usable_on_open_issues === 'True'})[r.k] = r; });
+  const rows = Object.entries(methods).map(([m, v]) => {
+    const cls = m.includes('DEPLOYED') ? 'deployed' : m.includes('NEGATIVE') ? 'negative' : '';
+    const cell = k => v[k] ? `${(+v[k]['p@k']).toFixed(3)} <span style="color:var(--muted)">(${(+v[k].lift).toFixed(2)}×)</span>` : '';
+    return `<tr class="${cls}"><td>${esc(m)}</td><td>${v.usable ? 'yes' : 'no — uses info from the fixing PR'}</td><td>${cell(10)}</td><td>${cell(20)}</td><td>${cell(50)}</td></tr>`;
+  }).join('');
+  el.innerHTML = `
+    <h3 style="margin-top:0">How OpenMentor works</h3>
+    <div class="flow">
+      <span class="node">ProfileAgent<br><small>skills + level</small></span><span class="arrow">→</span>
+      <span class="node">MatcherAgent<br><small>rank issues</small></span><span class="arrow">→</span>
+      <span class="node">LocatorAgent<br><small>predict files</small></span><span class="arrow">→</span>
+      <span class="node">ExplainerAgent<br><small>why this rank</small></span><span class="arrow">→</span>
+      <span class="node">RoadmapAgent<br><small>LLM steps</small></span><span class="arrow">⇄</span>
+      <span class="node">CriticAgent<br><small>verify vs repo</small></span>
+    </div>
+    <p style="font-size:0.82rem">Click <b>Generate roadmap</b> on any issue and open <i>Agent trace</i> to watch each agent run. Only the Roadmap agent uses an LLM; the Critic checks every file it names against the issue text, the Locator's predictions and the repository's real file list, and sends the roadmap back for revision if it invented anything.</p>
+    <h3>Offline evidence (leave-one-repo-out, 9 repos)</h3>
+    <p style="font-size:0.8rem;color:var(--muted)">precision@k = share of the top-k issues of a repo that a first-time contributor really resolved (random ≈ 0.167). Green = the model this app uses. Red = a result that did <b>not</b> work, kept for honesty.</p>
+    <table class="ev"><tr><th>Method</th><th>Usable on open issues?</th><th>P@10</th><th>P@20</th><th>P@50</th></tr>${rows}</table>
+    <h3>File locator accuracy</h3>
+    <pre style="font-size:0.74rem;white-space:pre-wrap;background:#fff;border:1px solid var(--border);padding:8px;border-radius:6px">${esc(ev.locator)}</pre>`;
+}
+
+async function refreshIssues() {
+  const skills = selectedSkills();
+  const statusEl = document.getElementById('issues-status');
+  const listEl = document.getElementById('issues-list');
+  refreshSkillCounts();
+
+  if (!skills.length) {
+    statusEl.innerHTML = `<div class="info-box">Check one or more skills on the left — this list updates to show only issues matching them, ranked best first.</div>`;
+    listEl.innerHTML = '';
+    return;
+  }
+
+  const params = new URLSearchParams({
+    skills: skills.join(','), repos: selectedRepos().join(','), confidence: selectedConfidence().join(','),
+    difficulty_min: document.getElementById('diff-min').value, difficulty_max: document.getElementById('diff-max').value,
+    experience: document.getElementById('experience').value, min_matches: document.getElementById('min-matches').value,
+    show_all: false,
+  });
+  const res = await fetch(`${API}/api/issues?${params}`);
+  const data = await res.json();
+  const issues = data.issues || [];
+  lastIssues = issues;
+
+  if (!issues.length) {
+    let suggestionHtml = '';
+    if (data.suggestion) {
+      suggestionHtml = `<div style="margin-top:8px;">Try: <button class="roadmap-btn" onclick='applySuggestion(${JSON.stringify(data.suggestion.params)})'>${data.suggestion.label}</button> — would show ${data.suggestion.would_yield} issue(s)</div>`;
+    }
+    statusEl.innerHTML = `<div class="warn-box">No issues match your current filters.${suggestionHtml}</div>`;
+    listEl.innerHTML = '';
+    return;
+  }
+  statusEl.innerHTML = `<h3 style="margin:0 0 10px 0;font-size:1rem;">${issues.length} issue${issues.length === 1 ? '' : 's'} matching your skills</h3>`;
+  listEl.innerHTML = issues.map(i => issueRowHtml(i, skills)).join('');
+  populateFeedbackIssueSelect();
+}
+
+function applySuggestion(params) {
+  if ('min_matches' in params) document.getElementById('min-matches').value = params.min_matches;
+  if ('difficulty_min' in params) document.getElementById('diff-min').value = params.difficulty_min;
+  if ('difficulty_max' in params) document.getElementById('diff-max').value = params.difficulty_max;
+  if ('confidence_tags' in params) {
+    document.getElementById('conf-high').checked = params.confidence_tags.includes('high-confidence');
+    document.getElementById('conf-exploratory').checked = params.confidence_tags.includes('exploratory');
+  }
+  if ('repos' in params) document.querySelectorAll('.repo-check').forEach(c => c.checked = params.repos.includes(c.value));
+  ['diff-min', 'diff-max', 'min-matches'].forEach(id => {
+    const input = document.getElementById(id);
+    document.getElementById(`${id}-val`).textContent = id === 'min-matches' ? input.value : parseFloat(input.value).toFixed(2);
+  });
+  refreshIssues();
+}
+
+async function refreshSkillCounts() {
+  const params = new URLSearchParams({
+    repos: selectedRepos().join(','), confidence: selectedConfidence().join(','),
+    difficulty_min: document.getElementById('diff-min').value, difficulty_max: document.getElementById('diff-max').value,
+  });
+  const res = await fetch(`${API}/api/skill-counts?${params}`);
+  const counts = await res.json();
+  document.querySelectorAll('.count[data-skill]').forEach(el => {
+    const c = counts[el.dataset.skill] ?? 0;
+    el.textContent = c;
+    el.style.color = c === 0 ? 'var(--amber)' : '';
+  });
+}
+
+function populateFeedbackIssueSelect() {
+  document.getElementById('fb-issue').innerHTML = lastIssues.map(i => `<option value="${i.issue_id}">${i.title} (${i.repo_name})</option>`).join('');
+}
+
+async function refreshFeedbackSummary() {
+  const res = await fetch(`${API}/api/feedback/summary`);
+  const s = await res.json();
+  document.getElementById('fb-summary').innerHTML = s.count > 0 ? `
+    <div class="summary-stat"><div class="num">${s.count}</div><div class="label">Responses</div></div>
+    <div class="summary-stat"><div class="num">${s.avg_relevance}</div><div class="label">Avg relevance</div></div>
+    <div class="summary-stat"><div class="num">${s.avg_clarity}</div><div class="label">Avg clarity</div></div>
+    <div class="summary-stat"><div class="num">${s.avg_roadmap}</div><div class="label">Avg roadmap</div></div>
+    <div class="summary-stat"><div class="num">${s.pct_would_attempt}%</div><div class="label">Would attempt</div></div>
+    <div class="summary-stat"><div class="num">${s.pct_clear}%</div><div class="label">Explanation clear</div></div>
+    ${Object.entries(s.by_round || {}).map(([r, v]) => `<div class="summary-stat"><div class="num">${v.pct_clear}%</div><div class="label">Round ${r} clear (n=${v.count})</div></div>`).join('')}
+  ` : '';
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(`panel-${btn.dataset.tab}`).classList.add('active');
+    if (btn.dataset.tab === 'feedback') refreshFeedbackSummary();
+    if (btn.dataset.tab === 'how') loadHow();
+  });
+});
+
+['experience', 'diff-min', 'diff-max', 'min-matches'].forEach(id => {
+  document.getElementById(id).addEventListener('input', (e) => {
+    document.getElementById(`${id}-val`).textContent = id === 'min-matches' ? e.target.value : parseFloat(e.target.value).toFixed(2);
+  });
+  document.getElementById(id).addEventListener('change', refreshIssues);
+});
+document.getElementById('conf-high').addEventListener('change', refreshIssues);
+document.getElementById('conf-exploratory').addEventListener('change', refreshIssues);
+
+['fb-relevance', 'fb-clarity', 'fb-roadmap'].forEach(id => {
+  document.getElementById(id).addEventListener('input', (e) => { document.getElementById(`${id}-val`).textContent = e.target.value; });
+});
+
+document.getElementById('fb-submit').addEventListener('click', async () => {
+  const name = document.getElementById('fb-name').value.trim();
+  const resultEl = document.getElementById('fb-result');
+  if (!name) { resultEl.innerHTML = `<div class="warn-box">Please enter a name or nickname first.</div>`; return; }
+  if (!lastIssues.length) { resultEl.innerHTML = `<div class="warn-box">Select some skills on the Issues tab first, so there's an issue to select.</div>`; return; }
+
+  const issueId = document.getElementById('fb-issue').value;
+  const res = await fetch(`${API}/api/feedback`, {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      tester_name: name, issue_id: issueId,
+      relevance: parseInt(document.getElementById('fb-relevance').value),
+      explanation_clarity: parseInt(document.getElementById('fb-clarity').value),
+      roadmap_usefulness: parseInt(document.getElementById('fb-roadmap').value),
+      would_attempt: document.getElementById('fb-attempt').checked,
+      comments: document.getElementById('fb-comments').value,
+      round: parseInt(document.getElementById('fb-round').value),
+      estimated_minutes: parseFloat(document.getElementById('fb-estimate').value) || null,
+      actual_seconds_on_issue: issueOpenedAt[issueId] ? (Date.now() - issueOpenedAt[issueId]) / 1000 : null,
+    })
+  });
+  if (res.ok) {
+    resultEl.innerHTML = `<div class="info-box">Thanks — your feedback was recorded.</div>`;
+    refreshFeedbackSummary();
+  } else {
+    resultEl.innerHTML = `<div class="warn-box">Something went wrong submitting feedback.</div>`;
+  }
+});
+
+loadMeta();
+</script>
+</body>
+</html>

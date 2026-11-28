@@ -177,5 +177,5 @@ LANGUAGES = {
 IGNORE_DIRS = {
     "tests", "test", "vendor", "node_modules", ".git", "venv", "env",
     "__pycache__", "build", "dist", "docs", "examples", "target",
-    ".next", "bin", "obj", "out",
+    ".next", "bin", "obj", "out", "__tests__", "__mocks__", "testdata",
 }

@@ -62,6 +62,7 @@ from groq_client import LLMCallError  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from explanations import explain_score, log_explanation_event  # noqa: E402
+from feedback import save_feedback, load_feedback_summary  # noqa: E402
 
 
 def load_issues() -> tuple[list[dict], str]:
@@ -69,6 +70,60 @@ def load_issues() -> tuple[list[dict], str]:
     with open(path) as f:
         issues = json.load(f)
     return issues, path.name
+
+
+REPO_ICONS = {
+    "matplotlib/matplotlib": "📊",
+    "pandas-dev/pandas": "🐼",
+    "huggingface/datasets": "🤗",
+    "networkx/networkx": "🕸️",
+}
+DEFAULT_REPO_ICON = "📦"
+
+
+def repo_icon(repo_name: str) -> str:
+    return REPO_ICONS.get(repo_name, DEFAULT_REPO_ICON)
+
+
+def github_url(issue: dict) -> str:
+    """Builds the real, clickable GitHub issue URL. issue_id is stored as
+    'repo_name#NNNN' (see run_pipeline.py's module docstring — this
+    composite key exists specifically because the raw GitHub issue number
+    collides across our repos), so the real number is everything after
+    the last '#'. Without this, the tool could recommend an issue but
+    gave the user no way to actually go open and work on it."""
+    raw_id = str(issue.get("issue_id", "")).split("#")[-1]
+    repo = issue.get("repo_name", "")
+    return f"https://github.com/{repo}/issues/{raw_id}"
+
+
+def render_hero(issues: list[dict], core_skills: list[str]) -> None:
+    """Real numbers pulled from the actual loaded data, not hardcoded copy —
+    so this stays correct automatically as repos/skills are added."""
+    total_issues = len(issues)
+    repos = sorted(set(i.get("repo_name", "") for i in issues))
+    matched_pct = round(100 * sum(1 for i in issues if i.get("matched_skills")) / total_issues) if total_issues else 0
+    repo_badges = " ".join(f"{repo_icon(r)}" for r in repos)
+
+    st.markdown(
+        f"""
+        <div class="hero">
+            <div class="hero-title">OpenMentor</div>
+            <div class="hero-tagline">
+                Real GitHub issues from {len(repos)} open-source projects {repo_badges},
+                ranked by difficulty and matched to your skills — with a
+                generated roadmap to get you started.
+            </div>
+            <div class="hero-stats">
+                <div><span class="hero-stat-num">{total_issues}</span><span class="hero-stat-label">issues indexed</span></div>
+                <div><span class="hero-stat-num">{len(repos)}</span><span class="hero-stat-label">repositories</span></div>
+                <div><span class="hero-stat-num">{len(core_skills)}</span><span class="hero-stat-label">skill tags tracked</span></div>
+                <div><span class="hero-stat-num">{matched_pct}%</span><span class="hero-stat-label">issues skill-tagged</span></div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def render_issue_card(issue: dict, contributor_skills: list[str], context: str) -> None:
@@ -94,8 +149,11 @@ def render_issue_card(issue: dict, contributor_skills: list[str], context: str) 
     with st.container(border=True):
         col1, col2 = st.columns([4, 1])
         with col1:
-            st.markdown(f"**{issue['title']}**")
-            st.caption(issue.get("repo_name", ""))
+            st.markdown(f"**[{issue['title']}]({github_url(issue)}) ↗**")
+            st.markdown(
+                f'<div class="repo-line">{repo_icon(issue.get("repo_name",""))} {issue.get("repo_name","")}</div>',
+                unsafe_allow_html=True,
+            )
         with col2:
             st.markdown(f'<span class="pill {tag_class}">{tag}</span>', unsafe_allow_html=True)
 
@@ -118,7 +176,8 @@ def render_issue_card(issue: dict, contributor_skills: list[str], context: str) 
             if overlap:
                 overlap_chips = "".join(f'<span class="chip chip-match">{s}</span>' for s in sorted(overlap))
                 st.markdown(
-                    f'<div class="overlap-line">Overlaps your skills: {overlap_chips}</div>',
+                    f'<div class="overlap-line">Matches {len(overlap)} of your '
+                    f'{len(contributor_skills)} selected skills: {overlap_chips}</div>',
                     unsafe_allow_html=True,
                 )
             else:
@@ -253,6 +312,47 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     border-radius: 5px;
 }
 .stButton button:hover { background-color: #2A45AD; color: white; }
+
+/* Hero section */
+.hero {
+    background: linear-gradient(135deg, #1B2430 0%, #2A3547 100%);
+    border-radius: 10px;
+    padding: 2.2rem 2rem;
+    margin-bottom: 1.5rem;
+    color: #F6F7F9;
+}
+.hero-title {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 2.1rem;
+    font-weight: 600;
+    margin: 0 0 0.4rem 0;
+    border: none;
+}
+.hero-tagline {
+    font-size: 1rem;
+    color: #B8C2D1;
+    margin-bottom: 1.4rem;
+}
+.hero-stats { display: flex; gap: 1.8rem; flex-wrap: wrap; }
+.hero-stat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.5rem;
+    font-weight: 500;
+    color: #6FCF97;
+    display: block;
+}
+.hero-stat-label { font-size: 0.78rem; color: #B8C2D1; }
+
+/* More breathing room around cards */
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    padding: 0.6rem 0.2rem;
+    margin-bottom: 1.1rem;
+}
+div[data-testid="stVerticalBlock"] > div[data-testid="stVerticalBlockBorderWrapper"] { margin-bottom: 1.1rem; }
+
+.repo-line { font-size: 0.85rem; color: #4B5563; margin-top: -0.3rem; }
+
+.stTabs [data-baseweb="tab"] { font-family: 'IBM Plex Sans', sans-serif; font-weight: 500; }
 </style>
 """
 
@@ -260,19 +360,25 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
 def main():
     st.set_page_config(page_title="OpenMentor", layout="centered")
     st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
-    st.title("OpenMentor")
-    st.caption("Find a good first issue matched to your skills.")
 
     core_skills = sorted(SKILL_TAXONOMY.keys())
+    all_issues, source_name = load_issues()
+
+    render_hero(all_issues, core_skills)
 
     with st.sidebar:
         st.header("Your skill profile")
+        skill_counts_sidebar = {}
+        for skill in core_skills:
+            skill_counts_sidebar[skill] = sum(1 for i in all_issues if skill in i.get("matched_skills", []))
         contributor_skills = st.multiselect(
             "Select the skills you have",
             options=core_skills,
             default=[],
-            help="Drawn from the same taxonomy the scoring pipeline uses, "
-                 "so overlaps below are real matches, not coincidences.",
+            format_func=lambda s: f"{s} ({skill_counts_sidebar[s]} issues)",
+            help="Counts show how many of the 200 loaded issues carry that tag — "
+                 "picking several low-count skills together, or combining with narrow "
+                 "repo/difficulty/confidence filters, can easily reach zero results.",
         )
         experience_level = st.slider(
             "Your experience level (0 = new contributor, 1 = experienced)",
@@ -284,25 +390,61 @@ def main():
             "experience level above."
         )
 
-    issues, source_name = load_issues()
-    st.caption(f"Data source: `{source_name}`")
+        st.divider()
+        st.header("Filters")
+        all_repos = sorted(set(i.get("repo_name", "") for i in all_issues))
+        selected_repos = st.multiselect(
+            "Repository",
+            options=all_repos,
+            default=all_repos,
+            format_func=lambda r: f"{repo_icon(r)} {r}",
+        )
+        difficulty_range = st.slider(
+            "Difficulty range", min_value=0.0, max_value=1.0, value=(0.0, 1.0), step=0.05,
+        )
+        confidence_options = st.multiselect(
+            "Confidence tag",
+            options=["high-confidence", "exploratory"],
+            default=["high-confidence", "exploratory"],
+        )
+        st.caption(f"Data source: `{source_name}`")
+
+    issues = [
+        i for i in all_issues
+        if i.get("repo_name") in selected_repos
+        and difficulty_range[0] <= i.get("difficulty_score", 0) <= difficulty_range[1]
+        and i.get("confidence_tag") in confidence_options
+    ]
+    if not issues:
+        st.warning("No issues match the current filters — widen the repo, difficulty, or confidence filters in the sidebar.")
+        return
 
     ranked = sorted(issues, key=lambda i: i.get("final_rank_score", 0), reverse=True)
 
-    tab_recommended, tab_browse = st.tabs(["Recommended for you", "Browse by skill"])
+    tab_recommended, tab_browse, tab_feedback = st.tabs(["Recommended for you", "Browse by skill", "Feedback"])
 
     with tab_recommended:
         if not contributor_skills:
             st.info("Select at least one skill in the sidebar to see recommendations.")
         else:
-            live_ranked = sorted(
-                (live_rescore(i, contributor_skills, experience_level) for i in issues),
-                key=lambda i: i["final_rank_score"], reverse=True,
-            )
-            overlapping = [
-                i for i in live_ranked
-                if set(i.get("matched_skills", [])) & set(contributor_skills)
-            ]
+            live_ranked = [live_rescore(i, contributor_skills, experience_level) for i in issues]
+            for i in live_ranked:
+                i["_overlap_count"] = len(set(i.get("matched_skills", [])) & set(contributor_skills))
+
+            min_matches = 1
+            if len(contributor_skills) > 1:
+                min_matches = st.slider(
+                    "Minimum number of your selected skills an issue must match",
+                    min_value=1, max_value=len(contributor_skills), value=1,
+                    help="At 1, an issue matching ANY of your selected skills qualifies "
+                         "(broadest). Raise it to require an issue to combine more of "
+                         "your skills at once (narrower, more relevant matches).",
+                )
+
+            overlapping = [i for i in live_ranked if i["_overlap_count"] >= min_matches]
+            overlapping.sort(key=lambda i: (i["_overlap_count"], i["final_rank_score"]), reverse=True)
+            live_ranked.sort(key=lambda i: i["final_rank_score"], reverse=True)
+
             show_all = st.checkbox(
                 "Show all issues ranked by fit, including ones with no direct skill overlap",
                 value=False,
@@ -312,10 +454,17 @@ def main():
             shown = live_ranked if show_all else overlapping
 
             if not overlapping and not show_all:
+                thin_skills = [s for s in contributor_skills if skill_counts_sidebar.get(s, 0) < 10]
+                thin_note = (
+                    f" Note: {', '.join(thin_skills)} only have a handful of issues total "
+                    f"in this dataset, so they're easy to zero out with other filters."
+                    if thin_skills else ""
+                )
                 st.warning(
-                    f"None of the 200 issues have a skill tag matching your selection "
-                    f"({', '.join(contributor_skills)}). Try a broader or different skill, "
-                    f"or check 'Show all issues' above."
+                    f"None of the {len(issues)} filtered issues have a skill tag matching "
+                    f"your selection ({', '.join(contributor_skills)}).{thin_note} Try a "
+                    f"broader skill, a lower 'minimum matches' value, or check 'Show all "
+                    f"issues' above."
                 )
             else:
                 st.subheader(f"Ranked issues ({len(shown)})")
@@ -346,6 +495,48 @@ def main():
 
         if untagged_count:
             st.caption(f"{untagged_count} issues matched no skill tag and aren't shown in this view.")
+
+    with tab_feedback:
+        st.caption(
+            "For testers: after trying a recommendation, tell us what you thought. "
+            "This is what goes into the paper's Results section."
+        )
+        issue_options = {f"{i['title']} ({i.get('repo_name', '')})": i["issue_id"] for i in ranked}
+
+        with st.form("feedback_form", clear_on_submit=True):
+            tester_name = st.text_input("Your name (or a nickname — just needs to be consistent across your responses)")
+            chosen_issue_label = st.selectbox("Which issue did you look at?", options=list(issue_options.keys()))
+            relevance = st.slider("How relevant was this recommendation to your skills? (1 = not at all, 5 = very)", 1, 5, 3)
+            explanation_clarity = st.slider("How clear was the explanation for why it was ranked this way? (1-5)", 1, 5, 3)
+            roadmap_usefulness = st.slider("How useful was the generated roadmap? (1-5, skip if you didn't generate one)", 1, 5, 3)
+            would_attempt = st.radio("Would you actually attempt this issue?", options=["Yes", "No"], horizontal=True)
+            comments = st.text_area("Anything that confused you, or that you'd change?")
+
+            submitted = st.form_submit_button("Submit feedback")
+            if submitted:
+                if not tester_name.strip():
+                    st.error("Please enter a name or nickname first.")
+                else:
+                    save_feedback(
+                        tester_name=tester_name.strip(),
+                        issue_id=issue_options[chosen_issue_label],
+                        relevance=relevance,
+                        explanation_clarity=explanation_clarity,
+                        roadmap_usefulness=roadmap_usefulness,
+                        would_attempt=(would_attempt == "Yes"),
+                        comments=comments.strip(),
+                    )
+                    st.success("Thanks — your feedback was recorded.")
+
+        summary = load_feedback_summary()
+        if summary["count"] > 0:
+            st.divider()
+            st.subheader(f"Results so far ({summary['count']} responses)")
+            c1, c2, c3, c4 = st.columns(4)
+            c1.metric("Avg relevance", f"{summary['avg_relevance']}/5")
+            c2.metric("Avg explanation clarity", f"{summary['avg_clarity']}/5")
+            c3.metric("Avg roadmap usefulness", f"{summary['avg_roadmap']}/5")
+            c4.metric("Would attempt", f"{summary['pct_would_attempt']}%")
 
 
 if __name__ == "__main__":

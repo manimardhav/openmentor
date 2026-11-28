@@ -31,13 +31,15 @@ SKILL_TAXONOMY_PATH = SHARED_DIR / "skill_taxonomy.json"
 
 # --- LLM settings --------------------------------------------------------
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-if not GROQ_API_KEY:
-    raise EnvironmentError(
-        "GROQ_API_KEY is not set. Create a .env file in the project root "
-        "with: GROQ_API_KEY=your_key_here"
-    )
+# Optional at import time so the app starts with OPENMENTOR_OFFLINE=1 and no key. A live roadmap
+# without a key raises a clear error in groq_client.call_groq() and falls back to the template.
 
-MODEL_NAME = "llama-3.3-70b-versatile"
+MODEL_NAME = "openai/gpt-oss-120b"
+# NOTE: was "llama-3.3-70b-versatile" — Groq decommissioned that model on
+# 2026-08-16 (https://console.groq.com/docs/deprecations), so any call
+# with it now returns a 404 "model does not exist" error. This is Groq's
+# own recommended replacement. If this breaks again in the future, check
+# that page first before assuming it's a code bug.
 
 # Lower temperature = more consistent, less creative. Roadmaps and
 # extraction both need consistency, not creativity, so both stay low.

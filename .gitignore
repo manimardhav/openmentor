@@ -20,7 +20,13 @@ Thumbs.db
 # Data files that are large/generated (adjust as needed)
 #data/*.csv
 data/*.json
+!data/ranked_issues.json
+!data/mock_ranked_issues.json
 !data/.gitkeep
+# runtime logs / tester data: keep OUT of git (feedback has names + comments)
+data/tester_feedback.jsonl
+data/explanation_log.jsonl
+data/hallucination_details.json
 
 # Editor
 .vscode/
