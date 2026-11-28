@@ -1,0 +1,63 @@
+[
+    {
+        "issue_id": "1023",
+        "repo_name": "example-org/example-repo",
+        "title": "Fix broken pagination on the search results page",
+        "body": "When navigating to page 2 of search results, the page resets to page 1 instead of showing the next set of results. This happens because the page query parameter is not being read correctly in SearchResults.js.",
+        "difficulty_score": 0.34,
+        "skill_match_score": 0.81,
+        "final_rank_score": 0.74,
+        "matched_skills": [
+            "REST API",
+            "frontend-CSS",
+            "testing"
+        ],
+        "confidence_tag": "high-confidence",
+        "top_features": {
+            "betweenness_centrality": 0.12,
+            "help_wanted_label": true,
+            "comment_count": 3,
+            "referenced_files": 2
+        }
+    },
+    {
+        "issue_id": "1044",
+        "repo_name": "example-org/example-repo",
+        "title": "Add input validation to the user registration form",
+        "body": "The registration form currently allows empty email fields to be submitted. We need client-side and server-side validation to catch this before it hits the database.",
+        "difficulty_score": 0.51,
+        "skill_match_score": 0.63,
+        "final_rank_score": 0.58,
+        "matched_skills": [
+            "async/await",
+            "testing"
+        ],
+        "confidence_tag": "exploratory",
+        "top_features": {
+            "betweenness_centrality": 0.29,
+            "help_wanted_label": false,
+            "comment_count": 7,
+            "referenced_files": 4
+        }
+    },
+    {
+        "issue_id": "1067",
+        "repo_name": "example-org/example-repo",
+        "title": "Improve error message when database connection fails",
+        "body": "Currently, if the database connection drops, the app throws a raw stack trace to the user. This should be replaced with a friendly error message and a retry option.",
+        "difficulty_score": 0.42,
+        "skill_match_score": 0.72,
+        "final_rank_score": 0.66,
+        "matched_skills": [
+            "database",
+            "REST API"
+        ],
+        "confidence_tag": "high-confidence",
+        "top_features": {
+            "betweenness_centrality": 0.18,
+            "help_wanted_label": true,
+            "comment_count": 1,
+            "referenced_files": 1
+        }
+    }
+]

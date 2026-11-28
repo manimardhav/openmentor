@@ -78,3 +78,40 @@ def log_explanation_event(
             f.write(json.dumps(record) + "\n")
     except OSError:
         pass  # logging must never break the demo
+
+def explain_issue(issue: dict, skills: list[str]) -> tuple[str, list[str]]:
+    """Faithful-by-construction explanation for the DEPLOYED ranking. Every clause is read
+    straight from a stored field (matched_skills, the suitability model's own per-issue
+    drivers, the locator's likely files), and the list of fields actually used is returned
+    so it can be logged and audited (explanation-faithfulness metric)."""
+    parts, referenced = [], []
+
+    overlap = sorted(set(issue.get("matched_skills", [])) & set(skills))
+    if overlap:
+        parts.append(f"it matches your skills ({', '.join(overlap)})")
+        referenced.append("matched_skills")
+
+    drivers = issue.get("suitability_drivers") or {}
+    ups = [d["text"] for d in drivers.get("raises", [])]
+    downs = [d["text"] for d in drivers.get("lowers", [])]
+    if ups:
+        parts.append(f"the model sees {' and '.join(ups)} as signs a newcomer can finish it")
+        referenced.append("suitability_drivers")
+    if downs:
+        parts.append(f"it is held back by {' and '.join(downs)}")
+        if "suitability_drivers" not in referenced:
+            referenced.append("suitability_drivers")
+
+    files = issue.get("likely_files") or []
+    if files:
+        parts.append(f"its text points to `{files[0]['file']}` (a prediction to verify, not a fact)")
+        referenced.append("likely_files")
+
+    if issue.get("top_features", {}).get("first_contribution_label"):
+        parts.append("it carries a newcomer-friendly label")
+        referenced.append("first_contribution_label")
+
+    suit = issue.get("newcomer_suitability")
+    head = (f"Newcomer-suitability {suit * 100:.0f}% (difficulty {issue.get('difficulty_score', 0):.2f}, "
+            f"skill match {issue.get('skill_match_score', 0) * 100:.0f}%)")
+    return head + (": " + "; ".join(parts) + "." if parts else "."), referenced

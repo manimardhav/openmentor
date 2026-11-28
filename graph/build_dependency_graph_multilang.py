@@ -17,7 +17,9 @@ repo_name) — so nothing downstream (Member 1's scoring code) needs to
 change at all. This script is a drop-in upgrade, not a new pipeline.
 """
 
+import argparse
 import csv
+import re
 from pathlib import Path
 
 import networkx as nx
@@ -51,7 +53,9 @@ def find_code_files(repo_root: Path):
     for path in repo_root.rglob("*"):
         if not path.is_file():
             continue
-        if any(part in IGNORE_DIRS for part in path.parts):
+        # only look at the path RELATIVE to the repo: an absolute root may sit
+        # under a parent folder that happens to be named build/test/out/etc.
+        if any(part in IGNORE_DIRS for part in path.relative_to(repo_root).parts):
             continue
         if path.suffix in LANGUAGES:
             yield path
@@ -145,9 +149,52 @@ def resolve_path(import_text: str, source_file: Path, repo_root: Path,
     return None
 
 
+
+def read_go_module(repo_root: Path):
+    """Module path from go.mod (e.g. 'helm.sh/helm/v4'), or None."""
+    gomod = repo_root / "go.mod"
+    if not gomod.exists():
+        return None
+    m = re.search(r"^module\s+(\S+)", gomod.read_text(errors="ignore"), re.M)
+    return m.group(1) if m else None
+
+
+def build_go_dir_index(code_files: list, repo_root: Path) -> dict:
+    """relative package dir -> [non-test .go files in it]. Go imports name a
+    PACKAGE (a directory), not a file, so an import creates an edge to every
+    source file in that directory."""
+    index = {}
+    for f in code_files:
+        if f.suffix == ".go" and not f.name.endswith("_test.go"):
+            index.setdefault(f.parent.relative_to(repo_root).as_posix(), []).append(f)
+    return index
+
+
+def resolve_go(import_text: str, go_module, go_dir_index: dict) -> list:
+    if not go_module or not import_text.startswith(go_module):
+        return []  # stdlib or third-party: correctly not a same-repo edge
+    rel = import_text[len(go_module):].strip("/")
+    return go_dir_index.get(rel, [])
+
+
+def resolve_workspace_alias(import_text: str, repo_root: Path, all_files_set: set):
+    """pnpm/yarn monorepos (vuejs/core): '@vue/shared' -> packages/shared/src/index.ts."""
+    if not import_text.startswith("@vue/"):
+        return None
+    cand = repo_root / "packages" / import_text.split("/", 1)[1] / "src" / "index.ts"
+    return cand if cand in all_files_set else None
+
+
 def build_graph_for_repo(repo_root: Path) -> nx.DiGraph:
     graph = nx.DiGraph()
+    # BUGFIX: resolve_path() returns ABSOLUTE paths (Path.resolve()), but
+    # rglob() on a relative root yields RELATIVE ones, so `candidate in
+    # all_files_set` was never True for any path-style language (JS/TS/Go)
+    # -> 0 edges for express/helm/vue. Making the root absolute fixes it.
+    repo_root = repo_root.resolve()
     code_files = list(find_code_files(repo_root))
+    go_module = read_go_module(repo_root)
+    go_dir_index = build_go_dir_index(code_files, repo_root)
     all_files_set = set(code_files)
 
     dotted_index = build_dotted_suffix_index(code_files, repo_root)
@@ -163,12 +210,18 @@ def build_graph_for_repo(repo_root: Path) -> nx.DiGraph:
         source_id = str(f.relative_to(repo_root))
 
         for imp in extract_imports(f):
-            if config["style"] == "dotted":
-                target = resolve_dotted(imp, dotted_index)
+            if f.suffix == ".go":
+                targets = resolve_go(imp, go_module, go_dir_index)
+            elif config["style"] == "dotted":
+                t = resolve_dotted(imp, dotted_index)
+                targets = [t] if t is not None else []
             else:
-                target = resolve_path(imp, f, repo_root, config.get("path_extensions", []), all_files_set)
+                t = resolve_path(imp, f, repo_root, config.get("path_extensions", []), all_files_set)
+                if t is None:
+                    t = resolve_workspace_alias(imp, repo_root, all_files_set)
+                targets = [t] if t is not None else []
 
-            if target is not None:
+            for target in targets:
                 target_id = str(target.relative_to(repo_root))
                 if target_id != source_id:
                     graph.add_edge(source_id, target_id)
@@ -216,10 +269,16 @@ def export_graph_edges_csv(all_edges: list[dict], output_path: Path):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", default="", help="comma-separated repos to rebuild; other repos' rows in the CSVs are kept as-is")
+    only = {r for r in ap.parse_args().only.split(",") if r}
+
     all_rows = []
     all_edges = []
 
     for repo_name in FINAL_REPOS:
+        if only and repo_name not in only:
+            continue
         repo_root = Path(CLONE_DIR) / repo_name.split("/")[-1]
         if not repo_root.exists():
             print(f"Skipping {repo_name} — not cloned yet (run clone_repos.py first).")
@@ -250,6 +309,14 @@ def main():
 
     output_dir = Path(OUTPUT_DIR)
     output_dir.mkdir(exist_ok=True)
+    if only:  # merge: keep every other repo's existing rows untouched
+        import pandas as pd
+        for name, rows in (("graph_metrics.csv", all_rows), ("graph_edges.csv", all_edges)):
+            old = pd.read_csv(output_dir / name)
+            old = old[~old["repo_name"].isin(only)]
+            rows = old.to_dict("records") + rows
+            (export_graph_metrics_csv if name == "graph_metrics.csv" else export_graph_edges_csv)(rows, output_dir / name)
+        return
     export_graph_metrics_csv(all_rows, output_dir / "graph_metrics.csv")
     export_graph_edges_csv(all_edges, output_dir / "graph_edges.csv")
 

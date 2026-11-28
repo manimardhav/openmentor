@@ -21,7 +21,7 @@ from config import GROQ_API_KEY, MODEL_NAME, MAX_RETRIES, RETRY_BACKOFF_SECONDS
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("groq_client")
 
-_client = Groq(api_key=GROQ_API_KEY)
+_client = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
 
 
 class LLMCallError(Exception):
@@ -29,7 +29,7 @@ class LLMCallError(Exception):
     pass
 
 
-def call_groq(messages: list[dict], temperature: float, max_tokens: int = 600) -> str:
+def call_groq(messages: list[dict], temperature: float, max_tokens: int = 1500) -> str:
     """
     Sends a chat completion request to Groq with automatic retries.
 
@@ -43,9 +43,20 @@ def call_groq(messages: list[dict], temperature: float, max_tokens: int = 600) -
               prompt template function.
     temperature: passed through from the caller — different tasks need
                  different temperatures (see config.py).
-    max_tokens: caps response length so a runaway response can't burn
-                through API quota silently.
+    max_tokens: caps response length. IMPORTANT for MODEL_NAME's current
+                value (openai/gpt-oss-120b): this is a REASONING model —
+                Groq gives it a hidden token budget to "think" before
+                writing the actual answer, and that thinking counts
+                against max_tokens. With a low cap (the original default
+                here was 600), the model can spend its entire budget
+                reasoning and return message.content = "" — a documented
+                Groq/gpt-oss failure mode, not a network or code error.
+                Raised the default to 1500 and pinned reasoning_effort
+                to "low" (roadmap/extraction text doesn't need deep
+                reasoning) specifically to avoid this.
     """
+    if _client is None:
+        raise LLMCallError("GROQ_API_KEY is not set: add it to .env (see .env.example) or run with OPENMENTOR_OFFLINE=1.")
     last_error = None
 
     for attempt in range(1, MAX_RETRIES + 1):
@@ -55,8 +66,25 @@ def call_groq(messages: list[dict], temperature: float, max_tokens: int = 600) -
                 messages=messages,
                 temperature=temperature,
                 max_tokens=max_tokens,
+                reasoning_effort="low",
             )
-            return response.choices[0].message.content
+            content = response.choices[0].message.content
+
+            if not content or not content.strip():
+                # The empty-content-from-reasoning-budget failure mode
+                # described above. Retry like a transient failure rather
+                # than silently returning "" to the caller, since a blank
+                # roadmap would otherwise fail later validation with a
+                # confusing error far from the real cause.
+                last_error = "Groq returned empty content (likely reasoning-token budget exhaustion)"
+                logger.warning(
+                    f"Empty content from Groq on attempt {attempt}/{MAX_RETRIES}. {last_error}"
+                )
+                if attempt < MAX_RETRIES:
+                    time.sleep(RETRY_BACKOFF_SECONDS * (2 ** (attempt - 1)))
+                continue
+
+            return content
 
         except APIConnectionError as e:
             # Network-level failure (DNS, dropped connection, timeout).
